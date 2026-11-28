@@ -350,7 +350,7 @@
                         </div>
                     </div>
                     <div class="mt-4 pt-3 border-t border-dark-border flex items-center justify-between text-xs text-zinc-500">
-                        <span>Режим: <strong id="overview-mode-name" class="text-emerald-400">GREEN</strong></span>
+                        <span>Режим: <strong id="overview-mode-name" class="text-emerald-400">GREEN</strong> • <strong id="overview-daytype-name" class="text-zinc-300">Будни</strong></span>
                         <span>Штрафы в нештатном режиме не начисляются</span>
                     </div>
                 </div>
@@ -376,9 +376,13 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <h2 class="text-2xl font-bold text-white">Мой распорядок дня</h2>
-                    <p class="text-xs text-zinc-400 mt-1">Ориентировочный график школьника с учётом отдыха и учебы. Нажми на карандаш, чтобы изменить любой блок.</p>
+                    <p class="text-xs text-zinc-400 mt-1">Отдельный график для школьных будней и выходных. Зажми карточку для перетаскивания.</p>
                 </div>
-                <div class="flex items-center space-x-2 self-start">
+                <div class="flex flex-wrap items-center gap-2 self-start">
+                    <div class="inline-flex bg-dark-card p-1 rounded-xl border border-dark-border">
+                        <button onclick="setDayType('weekday')" id="routine-tab-weekday" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-brand-500/20 text-brand-400">Будни</button>
+                        <button onclick="setDayType('weekend')" id="routine-tab-weekend" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-zinc-400 hover:text-white">Выходные</button>
+                    </div>
                     <button onclick="openRoutineModal()" class="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-zinc-950 font-bold text-xs flex items-center space-x-1">
                         <i data-lucide="plus" class="w-4 h-4"></i>
                         <span>Добавить блок</span>
@@ -394,15 +398,21 @@
 
         <!-- TAB 3: HABITS TRACKER -->
         <section id="tab-habits" class="tab-content space-y-6 hidden">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h2 class="text-2xl font-bold text-white">Трекер привычек</h2>
-                    <p class="text-xs text-zinc-400 mt-1">Зажми любую карточку и плавно перетащи её в нужное место.</p>
+                    <p class="text-xs text-zinc-400 mt-1">Раздельные списки для будней и выходных. Зажми любую карточку для перестановки.</p>
                 </div>
-                <button onclick="openAddHabitModal()" class="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-zinc-950 font-bold text-xs flex items-center space-x-1">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>Новая привычка</span>
-                </button>
+                <div class="flex items-center gap-2 self-start">
+                    <div class="inline-flex bg-dark-card p-1 rounded-xl border border-dark-border">
+                        <button onclick="setDayType('weekday')" id="habits-tab-weekday" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-brand-500/20 text-brand-400">Будни</button>
+                        <button onclick="setDayType('weekend')" id="habits-tab-weekend" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-zinc-400 hover:text-white">Выходные</button>
+                    </div>
+                    <button onclick="openAddHabitModal()" class="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-zinc-950 font-bold text-xs flex items-center space-x-1">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Новая</span>
+                    </button>
+                </div>
             </div>
 
             <!-- Habits Main Checklist -->
@@ -844,6 +854,16 @@
             { id: 'h8', title: 'Подготовился ко сну (телефон убран)', completed: false }
         ];
 
+        const DEFAULT_WEEKEND_HABITS = [
+            { id: 'wh1', title: 'Выспался и встал без залипания в телефон (до 09:30)', completed: false },
+            { id: 'wh2', title: 'Сделал полноценную зарядку или тренировку', completed: false },
+            { id: 'wh3', title: 'Прогулка на свежем воздухе / спорт', completed: false },
+            { id: 'wh4', title: 'Уборка комнаты и рабочего стола', completed: false },
+            { id: 'wh5', title: 'Время на хобби, чтение или личный проект', completed: false },
+            { id: 'wh6', title: 'Подготовил вещи и портфель к понедельнику', completed: false },
+            { id: 'wh7', title: 'Лёг спать вовремя (до 23:30)', completed: false }
+        ];
+
         const DEFAULT_ROUTINE = [
             { id: 'r1', time: '07:50', title: 'Подъём, умывание, зарядка', desc: 'Быстрый старт дня, разминка' },
             { id: 'r2', time: '08:00–08:40', title: 'Завтрак, гигиена и сборы', desc: 'Питательный завтрак, подготовка сумки' },
@@ -856,6 +876,17 @@
             { id: 'r9', time: '20:30–22:30', title: 'Личные проекты & Свободное время', desc: 'Доработка ДЗ, чтение, хобби' },
             { id: 'r10', time: '22:30', title: 'Подготовка ко сну', desc: 'Убрать экраны, гигиена' },
             { id: 'r11', time: '23:00', title: 'Сон', desc: 'Восстановление сил' }
+        ];
+
+        const DEFAULT_WEEKEND_ROUTINE = [
+            { id: 'wr1', time: '09:00–09:30', title: 'Спокойный подъём и зарядка', desc: 'Восстановление после учебной недели, разминка' },
+            { id: 'wr2', time: '09:30–10:30', title: 'Завтрак и утренние дела', desc: 'Без спешки и суеты' },
+            { id: 'wr3', time: '11:00–13:00', title: 'Личные проекты / Хобби / Чтение', desc: 'Время на то, что реально интересно' },
+            { id: 'wr4', time: '13:30–14:30', title: 'Обед и отдых', desc: 'Перезагрузка в середине дня' },
+            { id: 'wr5', time: '15:00–18:30', title: 'Прогулка / Спорт / Встреча с друзьями', desc: 'Активный отдых вне дома' },
+            { id: 'wr6', time: '19:00–20:00', title: 'Ужин и время с семьёй', desc: 'Спокойный вечер' },
+            { id: 'wr7', time: '20:00–22:30', title: 'Свободное время и подготовка к неделе', desc: 'Фильм, игры в меру, проверка ДЗ' },
+            { id: 'wr8', time: '23:00–23:30', title: 'Подготовка ко сну и сон', desc: 'Чтобы не сбить режим перед школой' }
         ];
 
         const MOTIVATIONAL_QUOTES = [
@@ -874,8 +905,11 @@
             streakDays: 0,
             bestHabitStreak: 0,
             dayMode: 'GREEN', // GREEN, YELLOW, RED
+            dayType: 'weekday', // 'weekday' | 'weekend'
             habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
+            weekendHabits: JSON.parse(JSON.stringify(DEFAULT_WEEKEND_HABITS)),
             routine: JSON.parse(JSON.stringify(DEFAULT_ROUTINE)),
+            weekendRoutine: JSON.parse(JSON.stringify(DEFAULT_WEEKEND_ROUTINE)),
             tasks: [
                 { id: 't1', title: 'Сделать домашнее задание по математике', priority: 'high', completed: false },
                 { id: 't2', title: 'Прочитать 15 страниц книги', priority: 'medium', completed: false }
@@ -895,6 +929,39 @@
                 completedDays: [] // Array of { day: number, pct: number, mode: string }
             }
         };
+
+        function getActiveHabits() {
+            return appState.dayType === 'weekend' ? appState.weekendHabits : appState.habits;
+        }
+
+        function getActiveRoutine() {
+            return appState.dayType === 'weekend' ? appState.weekendRoutine : appState.routine;
+        }
+
+        function setDayType(type) {
+            appState.dayType = type;
+            saveStateToLocalStorage();
+            renderAllViews();
+            showToast(type === 'weekend' ? 'Включён режим: Выходные' : 'Включён режим: Будни');
+        }
+
+        function updateDayTypeTabsUI() {
+            const isWeekend = appState.dayType === 'weekend';
+            const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-brand-500/20 text-brand-400';
+            const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-zinc-400 hover:text-white';
+
+            ['routine', 'habits'].forEach(prefix => {
+                const wd = document.getElementById(`${prefix}-tab-weekday`);
+                const we = document.getElementById(`${prefix}-tab-weekend`);
+                if (wd && we) {
+                    wd.className = !isWeekend ? activeCls : inactiveCls;
+                    we.className = isWeekend ? activeCls : inactiveCls;
+                }
+            });
+
+            const overviewDayType = document.getElementById('overview-daytype-name');
+            if (overviewDayType) overviewDayType.innerText = isWeekend ? 'Выходные' : 'Будни';
+        }
 
         let currentChartRange = 7;
 
@@ -944,6 +1011,9 @@
                     if (!appState.history.completedDays) {
                         appState.history.completedDays = [];
                     }
+                    if (!appState.dayType) appState.dayType = 'weekday';
+                    if (!appState.weekendHabits) appState.weekendHabits = JSON.parse(JSON.stringify(DEFAULT_WEEKEND_HABITS));
+                    if (!appState.weekendRoutine) appState.weekendRoutine = JSON.parse(JSON.stringify(DEFAULT_WEEKEND_ROUTINE));
                 } catch (e) {
                     console.error('Parse error', e);
                 }
@@ -987,6 +1057,7 @@
 
         // --- RENDER ALL APP SECTIONS ---
         function renderAllViews() {
+            updateDayTypeTabsUI();
             renderDayModeUI();
             renderOverview();
             renderHabits();
@@ -1102,8 +1173,9 @@
             document.getElementById('current-day-num').innerText = appState.currentDay;
             document.getElementById('stat-streak').innerText = appState.streakDays;
 
-            const totalHabits = appState.habits.length;
-            const doneHabits = appState.habits.filter(h => h.completed).length;
+            const activeHabits = getActiveHabits();
+            const totalHabits = activeHabits.length;
+            const doneHabits = activeHabits.filter(h => h.completed).length;
             const habitsPct = totalHabits > 0 ? Math.round((doneHabits / totalHabits) * 100) : 0;
 
             document.getElementById('stat-habits-pct').innerText = `${habitsPct}%`;
@@ -1127,7 +1199,7 @@
             // Populate Overview Quick Habits Checklist
             const overviewContainer = document.getElementById('overview-habits-list');
             overviewContainer.innerHTML = '';
-            appState.habits.slice(0, 5).forEach(h => {
+            activeHabits.slice(0, 5).forEach(h => {
                 const item = document.createElement('div');
                 item.className = `flex items-center justify-between p-2.5 rounded-xl border transition-all ${h.completed ? 'bg-brand-500/10 border-brand-500/30 text-white' : 'bg-dark-bg border-dark-border text-zinc-400'}`;
                 item.innerHTML = `
@@ -1151,7 +1223,7 @@
             const container = document.getElementById('habits-full-list');
             container.innerHTML = '';
 
-            appState.habits.forEach((h) => {
+            getActiveHabits().forEach((h) => {
                 const card = document.createElement('div');
                 card.setAttribute('data-id', h.id);
                 card.className = `draggable-card p-4 rounded-xl border flex items-center justify-between gap-3 transition-all ${h.completed ? 'bg-brand-500/10 border-brand-500/30' : 'glass-card border-dark-border hover:border-zinc-700'}`;
@@ -1203,8 +1275,9 @@
                 },
                 onEnd: function (evt) {
                     if (evt.oldIndex === evt.newIndex) return;
-                    const [moved] = appState.habits.splice(evt.oldIndex, 1);
-                    appState.habits.splice(evt.newIndex, 0, moved);
+                    const list = getActiveHabits();
+                    const [moved] = list.splice(evt.oldIndex, 1);
+                    list.splice(evt.newIndex, 0, moved);
                     saveStateToLocalStorage();
                     renderOverview();
                 }
@@ -1212,7 +1285,7 @@
         }
 
         function toggleHabit(id) {
-            const habit = appState.habits.find(h => h.id === id);
+            const habit = getActiveHabits().find(h => h.id === id);
             if (habit) {
                 habit.completed = !habit.completed;
                 saveStateToLocalStorage();
@@ -1226,7 +1299,7 @@
             const input = document.getElementById('input-habit-name');
             const title = input.value.trim();
             if (title) {
-                appState.habits.push({
+                getActiveHabits().push({
                     id: 'h_' + Date.now(),
                     title: title,
                     completed: false
@@ -1240,7 +1313,11 @@
         }
 
         function deleteHabit(id) {
-            appState.habits = appState.habits.filter(h => h.id !== id);
+            if (appState.dayType === 'weekend') {
+                appState.weekendHabits = appState.weekendHabits.filter(h => h.id !== id);
+            } else {
+                appState.habits = appState.habits.filter(h => h.id !== id);
+            }
             saveStateToLocalStorage();
             renderOverview();
             renderHabits();
@@ -1251,7 +1328,7 @@
             const container = document.getElementById('routine-timeline');
             container.innerHTML = '';
 
-            appState.routine.forEach((r) => {
+            getActiveRoutine().forEach((r) => {
                 const item = document.createElement('div');
                 item.setAttribute('data-id', r.id);
                 item.className = "draggable-card glass-card p-4 rounded-xl border border-dark-border hover:border-zinc-700 flex items-center justify-between gap-3 transition-all";
@@ -1309,8 +1386,9 @@
                 },
                 onEnd: function (evt) {
                     if (evt.oldIndex === evt.newIndex) return;
-                    const [moved] = appState.routine.splice(evt.oldIndex, 1);
-                    appState.routine.splice(evt.newIndex, 0, moved);
+                    const list = getActiveRoutine();
+                    const [moved] = list.splice(evt.oldIndex, 1);
+                    list.splice(evt.newIndex, 0, moved);
                     saveStateToLocalStorage();
                 }
             });
@@ -1324,7 +1402,7 @@
             const descInput = document.getElementById('input-routine-desc');
 
             if (id) {
-                const item = appState.routine.find(r => r.id === id);
+                const item = getActiveRoutine().find(r => r.id === id);
                 if (!item) return;
                 modalTitle.innerText = 'Редактировать пункт';
                 idInput.value = item.id;
@@ -1352,8 +1430,9 @@
                 return;
             }
 
+            const list = getActiveRoutine();
             if (id) {
-                const item = appState.routine.find(r => r.id === id);
+                const item = list.find(r => r.id === id);
                 if (item) {
                     item.time = time;
                     item.title = title;
@@ -1361,7 +1440,7 @@
                 }
                 showToast('Пункт графика обновлён');
             } else {
-                appState.routine.push({
+                list.push({
                     id: 'r_' + Date.now(),
                     time: time,
                     title: title,
@@ -1376,15 +1455,24 @@
         }
 
         function deleteRoutineItem(id) {
-            appState.routine = appState.routine.filter(r => r.id !== id);
+            if (appState.dayType === 'weekend') {
+                appState.weekendRoutine = appState.weekendRoutine.filter(r => r.id !== id);
+            } else {
+                appState.routine = appState.routine.filter(r => r.id !== id);
+            }
             saveStateToLocalStorage();
             renderRoutine();
             showToast('Пункт удалён из графика');
         }
 
         function resetRoutineToDefault() {
-            askConfirm('Вернуть стандартное расписание школьника?', () => {
-                appState.routine = JSON.parse(JSON.stringify(DEFAULT_ROUTINE));
+            const isWeekend = appState.dayType === 'weekend';
+            askConfirm(isWeekend ? 'Вернуть стандартное расписание выходного дня?' : 'Вернуть стандартное расписание школьника?', () => {
+                if (isWeekend) {
+                    appState.weekendRoutine = JSON.parse(JSON.stringify(DEFAULT_WEEKEND_ROUTINE));
+                } else {
+                    appState.routine = JSON.parse(JSON.stringify(DEFAULT_ROUTINE));
+                }
                 saveStateToLocalStorage();
                 renderRoutine();
                 showToast('Расписание восстановлено');
@@ -1630,8 +1718,9 @@
         // --- ANALYTICS TAB LOGIC & CHART.JS ---
         function getAllProgressRecords() {
             const records = [...(appState.history.completedDays || [])];
-            const totalHabits = appState.habits.length;
-            const doneHabits = appState.habits.filter(h => h.completed).length;
+            const activeHabits = getActiveHabits();
+            const totalHabits = activeHabits.length;
+            const doneHabits = activeHabits.filter(h => h.completed).length;
             const currentPct = totalHabits > 0 ? Math.round((doneHabits / totalHabits) * 100) : 0;
 
             // Include or update current active day so the chart & stats reflect live progress
@@ -1743,8 +1832,9 @@
             document.getElementById('current-abst-stat').innerText = `${appState.abstinence.streak || 0} дней`;
             document.getElementById('best-abst-streak').innerText = `${appState.abstinence.bestStreak || 0} дней`;
 
-            const totalHabits = appState.habits.length;
-            const doneHabits = appState.habits.filter(h => h.completed).length;
+            const activeHabits = getActiveHabits();
+            const totalHabits = activeHabits.length;
+            const doneHabits = activeHabits.filter(h => h.completed).length;
             const todayPct = totalHabits > 0 ? Math.round((doneHabits / totalHabits) * 100) : 0;
             document.getElementById('overall-score-pct').innerText = `${todayPct}%`;
             document.getElementById('analytics-day-num').innerText = appState.currentDay;
@@ -1764,8 +1854,9 @@
         }
 
         function finishCurrentDay() {
-            const totalHabits = appState.habits.length;
-            const doneHabits = appState.habits.filter(h => h.completed).length;
+            const activeHabits = getActiveHabits();
+            const totalHabits = activeHabits.length;
+            const doneHabits = activeHabits.filter(h => h.completed).length;
             const habitsPct = totalHabits > 0 ? Math.round((doneHabits / totalHabits) * 100) : 0;
 
             // Update streak: in YELLOW/RED modes streak is protected; in GREEN >= 70% keeps streak
@@ -1791,6 +1882,7 @@
             if (appState.currentDay < 30) {
                 appState.currentDay += 1;
                 appState.habits.forEach(h => h.completed = false);
+                appState.weekendHabits.forEach(h => h.completed = false);
                 saveStateToLocalStorage();
                 renderAllViews();
                 showToast(`День зафиксирован (${habitsPct}%)! Начат День ${appState.currentDay}`);
