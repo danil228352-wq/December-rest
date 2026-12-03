@@ -116,9 +116,18 @@
         .draggable-card:active {
             cursor: grabbing;
         }
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
     </style>
 </head>
 <body class="bg-dark-bg text-zinc-100 min-h-screen flex flex-col md:flex-row pb-20 md:pb-0 overflow-x-hidden">
+    <canvas id="snow-canvas"></canvas>
 
     <!-- DESKTOP SIDEBAR -->
     <aside class="hidden md:flex flex-col w-64 border-r border-dark-border bg-dark-card p-5 h-screen sticky top-0 justify-between shrink-0">
@@ -126,10 +135,10 @@
             <!-- Logo Header -->
             <div class="flex items-center space-x-3 mb-8 px-2">
                 <div class="w-9 h-9 rounded-xl bg-brand-500/10 border border-brand-500/30 flex items-center justify-center text-brand-400">
-                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    <i data-lucide="snowflake" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h1 class="font-extrabold text-lg tracking-wider text-white leading-none">NOV RESET</h1>
+                    <h1 class="font-extrabold text-lg tracking-wider text-white leading-none">DEC RESET</h1>
                     <span class="text-[10px] text-zinc-500 tracking-widest font-mono">DISCIPLINE IS FREEDOM</span>
                 </div>
             </div>
@@ -222,9 +231,9 @@
         <header class="md:hidden flex justify-between items-center mb-6 pb-4 border-b border-dark-border">
             <div class="flex items-center space-x-2">
                 <div class="w-8 h-8 rounded-lg bg-brand-500/10 border border-brand-500/30 flex items-center justify-center text-brand-400">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <i data-lucide="snowflake" class="w-4 h-4"></i>
                 </div>
-                <span class="font-bold text-sm tracking-wide">NOVEMBER RESET</span>
+                <span class="font-bold text-sm tracking-wide">DECEMBER RESET</span>
             </div>
             
             <!-- Mobile Mode Switcher Modal Trigger -->
@@ -979,8 +988,58 @@
             updateGreeting();
             renderAllViews();
             initChart();
+            initSnowfall();
             lucide.createIcons();
         };
+
+        // --- SUBTLE DECEMBER SNOWFALL ---
+        function initSnowfall() {
+            const canvas = document.getElementById('snow-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const flakeCount = width < 768 ? 32 : 55;
+            const flakes = Array.from({ length: flakeCount }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 2 + 0.8,
+                speedY: Math.random() * 0.65 + 0.25,
+                drift: Math.random() * 0.4 - 0.2,
+                phase: Math.random() * Math.PI * 2,
+                alpha: Math.random() * 0.45 + 0.2
+            }));
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, width, height);
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    f.phase += 0.015;
+                    f.y += f.speedY;
+                    f.x += f.drift + Math.sin(f.phase) * 0.25;
+
+                    if (f.y > height + 5) {
+                        f.y = -5;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x > width + 5) f.x = -5;
+                    if (f.x < -5) f.x = width + 5;
+
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(228, 242, 255, ${f.alpha})`;
+                    ctx.fill();
+                }
+                requestAnimationFrame(drawSnow);
+            }
+            drawSnow();
+        }
 
         // --- PERSISTENCE (LOCAL STORAGE) ---
         function saveStateToLocalStorage() {
@@ -1889,7 +1948,7 @@
             } else {
                 saveStateToLocalStorage();
                 renderAllViews();
-                showToast(`Поздравляем! 30-дневный челлендж NOVEMBER RESET завершён!`);
+                showToast(`Поздравляем! 30-дневный челлендж DECEMBER RESET завершён!`);
             }
         }
 
@@ -1897,7 +1956,7 @@
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
             const dlAnchorElem = document.createElement('a');
             dlAnchorElem.setAttribute("href", dataStr);
-            dlAnchorElem.setAttribute("download", `NOVEMBER_RESET_BACKUP_DAY_${appState.currentDay}.json`);
+            dlAnchorElem.setAttribute("download", `DECEMBER_RESET_BACKUP_DAY_${appState.currentDay}.json`);
             document.body.appendChild(dlAnchorElem);
             dlAnchorElem.click();
             dlAnchorElem.remove();
